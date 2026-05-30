@@ -48,21 +48,22 @@ RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-aarch64.zip" -o "/tmp/aw
     && /tmp/aws/install \
     && rm -rf /tmp/aws /tmp/awscliv2.zip
 
-RUN pipx install --include-deps ansible \
-    && pipx install ansible-lint \
-    && pipx ensurepath
+RUN apt-get update \
+    && apt-get install -y ansible ansible-lint \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
     && apt-get install -y nodejs \
     && npm install -g @openai/codex \
     && rm -rf /var/lib/apt/lists/*
 
-RUN curl -fsSL https://github.com/vultr/vultr-cli/releases/latest/download/vultr-cli_Linux_arm64.tar.gz -o /tmp/vultr-cli.tar.gz \
-    && mkdir -p /tmp/vultr-cli \
-    && tar -xzf /tmp/vultr-cli.tar.gz -C /tmp/vultr-cli \
-    && find /tmp/vultr-cli -type f -name "vultr-cli" -exec install -m 0755 {} /usr/local/bin/vultr-cli \; \
-    && rm -rf /tmp/vultr-cli /tmp/vultr-cli.tar.gz
+RUN apt-get update \
+    && apt-get install -y golang-go \
+    && rm -rf /var/lib/apt/lists/*
 
 USER vscode
 
-ENV PATH="/home/vscode/.local/bin:${PATH}"
+
+ENV PATH="/home/vscode/.local/bin:/home/vscode/go/bin:${PATH}"
+
+RUN go install github.com/vultr/vultr-cli/v3@latest
